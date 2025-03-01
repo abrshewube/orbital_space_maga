@@ -28,6 +28,31 @@ const sunMat = new THREE.MeshBasicMaterial({ color: 0xffdd66 });
 const sun = new THREE.Mesh(sunGeo, sunMat);
 scene.add(sun);
 
+// light comes from the middle, obviously
+const sunLight = new THREE.PointLight(0xffffff, 2, 0, 0);
+scene.add(sunLight);
+
+// tiny bit of ambient otherwise the dark sides are pure black and
+// you cant tell theres a planet there at all
+scene.add(new THREE.AmbientLight(0x222222));
+
+// planets. just three for now to see if this even works
+const planets = [];
+
+function addPlanet(dist, size, color) {
+  const g = new THREE.SphereGeometry(size, 24, 24);
+  const m = new THREE.MeshStandardMaterial({ color: color, roughness: 0.8 });
+  const mesh = new THREE.Mesh(g, m);
+  mesh.position.x = dist;
+  scene.add(mesh);
+  planets.push({ mesh: mesh, dist: dist });
+  return mesh;
+}
+
+addPlanet(5, 0.4, 0x999999);
+addPlanet(8, 0.6, 0xaa7744);
+addPlanet(12, 0.7, 0x4477aa);
+
 function onResize() {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
