@@ -39,19 +39,26 @@ scene.add(new THREE.AmbientLight(0x222222));
 // planets. just three for now to see if this even works
 const planets = [];
 
-function addPlanet(dist, size, color) {
+function addPlanet(dist, size, color, speed) {
   const g = new THREE.SphereGeometry(size, 24, 24);
   const m = new THREE.MeshStandardMaterial({ color: color, roughness: 0.8 });
   const mesh = new THREE.Mesh(g, m);
   mesh.position.x = dist;
   scene.add(mesh);
-  planets.push({ mesh: mesh, dist: dist });
+  planets.push({
+    mesh: mesh,
+    dist: dist,
+    speed: speed,
+    angle: Math.random() * Math.PI * 2
+  });
   return mesh;
 }
 
-addPlanet(5, 0.4, 0x999999);
-addPlanet(8, 0.6, 0xaa7744);
-addPlanet(12, 0.7, 0x4477aa);
+// speeds are made up. closer = faster, thats about as much physics
+// as im doing right now
+addPlanet(5, 0.4, 0x999999, 0.02);
+addPlanet(8, 0.6, 0xaa7744, 0.012);
+addPlanet(12, 0.7, 0x4477aa, 0.008);
 
 function onResize() {
   camera.aspect = window.innerWidth / window.innerHeight;
@@ -65,6 +72,13 @@ function animate() {
   requestAnimationFrame(animate);
 
   sun.rotation.y += 0.001;
+
+  for (let i = 0; i < planets.length; i++) {
+    const p = planets[i];
+    p.angle += p.speed;
+    p.mesh.position.x = Math.cos(p.angle) * p.dist;
+    p.mesh.position.z = Math.sin(p.angle) * p.dist;
+  }
 
   renderer.render(scene, camera);
 }
