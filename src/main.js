@@ -17,13 +17,16 @@ const camera = new THREE.PerspectiveCamera(
   0.1,
   2000
 );
-camera.position.z = 5;
+camera.position.z = 20;
+camera.position.y = 6;
+camera.lookAt(0, 0, 0);
 
-// placeholder cube so i know the render loop is alive
-const geo = new THREE.BoxGeometry(1, 1, 1);
-const mat = new THREE.MeshBasicMaterial({ color: 0x44aa88, wireframe: true });
-const cube = new THREE.Mesh(geo, mat);
-scene.add(cube);
+// the sun. basic material because it should look like it glows,
+// not like its being lit by something else
+const sunGeo = new THREE.SphereGeometry(2, 32, 32);
+const sunMat = new THREE.MeshBasicMaterial({ color: 0xffdd66 });
+const sun = new THREE.Mesh(sunGeo, sunMat);
+scene.add(sun);
 
 function onResize() {
   camera.aspect = window.innerWidth / window.innerHeight;
@@ -36,8 +39,7 @@ window.addEventListener('resize', onResize);
 function animate() {
   requestAnimationFrame(animate);
 
-  cube.rotation.x += 0.01;
-  cube.rotation.y += 0.01;
+  sun.rotation.y += 0.001;
 
   renderer.render(scene, camera);
 }
