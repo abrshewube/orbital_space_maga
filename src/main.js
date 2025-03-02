@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 // ok so first attempt at three.js. just getting something on screen.
 // following along with the docs example mostly
@@ -20,6 +21,12 @@ const camera = new THREE.PerspectiveCamera(
 camera.position.z = 20;
 camera.position.y = 6;
 camera.lookAt(0, 0, 0);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.05;
+controls.minDistance = 3;
+controls.maxDistance = 400;
 
 // the sun. basic material because it should look like it glows,
 // not like its being lit by something else
