@@ -87,6 +87,8 @@ function animate() {
     p.mesh.position.z = Math.sin(p.angle) * p.dist;
   }
 
+  controls.update();
+
   renderer.render(scene, camera);
 }
 
