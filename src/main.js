@@ -18,8 +18,8 @@ const camera = new THREE.PerspectiveCamera(
   0.1,
   2000
 );
-camera.position.z = 20;
-camera.position.y = 6;
+camera.position.z = 45;
+camera.position.y = 18;
 camera.lookAt(0, 0, 0);
 
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -63,9 +63,16 @@ function addPlanet(dist, size, color, speed) {
 
 // speeds are made up. closer = faster, thats about as much physics
 // as im doing right now
-addPlanet(5, 0.4, 0x999999, 0.02);
-addPlanet(8, 0.6, 0xaa7744, 0.012);
-addPlanet(12, 0.7, 0x4477aa, 0.008);
+// distances are NOT to scale, if they were neptune would be off screen
+// and mercury would be inside the sun
+addPlanet(5,    0.38, 0x8c8c8c, 0.0210);   // mercury
+addPlanet(7,    0.55, 0xd9b38c, 0.0160);   // venus
+addPlanet(9.5,  0.58, 0x4477aa, 0.0130);   // earth
+addPlanet(12,   0.45, 0xc1440e, 0.0105);   // mars
+addPlanet(17,   1.30, 0xd8ca9d, 0.0058);   // jupiter
+addPlanet(22,   1.10, 0xe3dccb, 0.0043);   // saturn
+addPlanet(27,   0.80, 0x9fd6e8, 0.0030);   // uranus
+addPlanet(31,   0.78, 0x4169b5, 0.0024);   // neptune
 
 function onResize() {
   camera.aspect = window.innerWidth / window.innerHeight;
