@@ -108,11 +108,23 @@ function animate() {
   renderer.render(scene, camera);
 }
 
+// NOTE opening index.html by double clicking does not work anymore.
+// fetch refuses file:// urls (CORS). spent 20 min on this thinking
+// my json was malformed. you need an actual http server.
 fetch('src/data/planets.json')
   .then(function (res) {
+    if (!res.ok) {
+      throw new Error('planets.json came back ' + res.status);
+    }
     return res.json();
   })
   .then(function (data) {
     build(data);
     animate();
+  })
+  .catch(function (err) {
+    console.error('could not load planet data', err);
+    document.body.innerHTML =
+      '<p style="color:#fff;font-family:monospace;padding:20px">' +
+      'couldnt load planets.json - are you running this over http?</p>';
   });
