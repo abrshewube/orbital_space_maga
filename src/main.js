@@ -47,6 +47,12 @@ function build(data) {
 
   for (let i = 0; i < data.planets.length; i++) {
     const cfg = data.planets[i];
+
+    // every planet was starting at mean anomaly 0 so they were all lined
+    // up in a row on the same side of the sun, looked ridiculous.
+    // spreading them out with an arbitrary offset for now
+    cfg.phase = i * 2.4;
+
     const mesh = makePlanet(cfg);
     mesh.position.x = cfg.orbitRadius;
     scene.add(mesh);
