@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { makePlanet, makeSun } from './bodies/PlanetFactory.js';
-import { circularPosition, wrapAngle } from './physics/orbital.js';
+import { ellipticalPosition } from './physics/orbital.js';
 
 // moved all the planet numbers out to a json file. editing main.js every
 // time i wanted to nudge a radius was getting old
@@ -35,6 +35,9 @@ scene.add(new THREE.AmbientLight(0x222222));
 const planets = [];
 let sun = null;
 
+// sim time in days. just counts up one per frame for now
+let simTime = 0;
+
 function build(data) {
   sun = makeSun(data.sun);
   scene.add(sun);
@@ -51,9 +54,6 @@ function build(data) {
     planets.push({
       id: cfg.id,
       mesh: mesh,
-      dist: cfg.orbitRadius,
-      speed: cfg.orbitSpeed,
-      angle: Math.random() * Math.PI * 2,
       config: cfg
     });
   }
@@ -74,10 +74,11 @@ function animate() {
     sun.rotation.y += 0.001;
   }
 
+  simTime += 1;
+
   for (let i = 0; i < planets.length; i++) {
     const p = planets[i];
-    p.angle = wrapAngle(p.angle + p.speed);
-    circularPosition(p.dist, p.angle, p.mesh.position);
+    ellipticalPosition(p.config, simTime, p.mesh.position);
   }
 
   controls.update();
