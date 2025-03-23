@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { makePlanet, makeSun } from './bodies/PlanetFactory.js';
+import { circularPosition, wrapAngle } from './physics/orbital.js';
 
 // moved all the planet numbers out to a json file. editing main.js every
 // time i wanted to nudge a radius was getting old
@@ -75,9 +76,8 @@ function animate() {
 
   for (let i = 0; i < planets.length; i++) {
     const p = planets[i];
-    p.angle += p.speed;
-    p.mesh.position.x = Math.cos(p.angle) * p.dist;
-    p.mesh.position.z = Math.sin(p.angle) * p.dist;
+    p.angle = wrapAngle(p.angle + p.speed);
+    circularPosition(p.dist, p.angle, p.mesh.position);
   }
 
   controls.update();
