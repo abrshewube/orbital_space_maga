@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { makePlanet, makeSun } from './bodies/PlanetFactory.js';
 
 // moved all the planet numbers out to a json file. editing main.js every
 // time i wanted to nudge a radius was getting old
@@ -33,51 +34,27 @@ scene.add(new THREE.AmbientLight(0x222222));
 const planets = [];
 let sun = null;
 
-function buildSun(cfg) {
-  const geo = new THREE.SphereGeometry(cfg.radius, 48, 48);
-  const mat = new THREE.MeshBasicMaterial({ color: cfg.color });
-  const mesh = new THREE.Mesh(geo, mat);
-  scene.add(mesh);
+function build(data) {
+  sun = makeSun(data.sun);
+  scene.add(sun);
 
   const light = new THREE.PointLight(0xffffff, 2.2, 0, 0);
   scene.add(light);
 
-  return mesh;
-}
-
-function buildPlanet(cfg) {
-  const geo = new THREE.SphereGeometry(cfg.radius, 32, 32);
-  const mat = new THREE.MeshStandardMaterial({
-    color: cfg.color,
-    roughness: 0.85,
-    metalness: 0.0
-  });
-
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.position.x = cfg.orbitRadius;
-
-  // store the config on the mesh, going to need it later for the info panel
-  mesh.userData.config = cfg;
-
-  scene.add(mesh);
-
-  planets.push({
-    id: cfg.id,
-    mesh: mesh,
-    dist: cfg.orbitRadius,
-    speed: cfg.orbitSpeed,
-    angle: Math.random() * Math.PI * 2,
-    config: cfg
-  });
-
-  return mesh;
-}
-
-function build(data) {
-  sun = buildSun(data.sun);
-
   for (let i = 0; i < data.planets.length; i++) {
-    buildPlanet(data.planets[i]);
+    const cfg = data.planets[i];
+    const mesh = makePlanet(cfg);
+    mesh.position.x = cfg.orbitRadius;
+    scene.add(mesh);
+
+    planets.push({
+      id: cfg.id,
+      mesh: mesh,
+      dist: cfg.orbitRadius,
+      speed: cfg.orbitSpeed,
+      angle: Math.random() * Math.PI * 2,
+      config: cfg
+    });
   }
 }
 
