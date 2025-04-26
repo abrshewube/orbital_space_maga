@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { Planet } from './Planet.js';
 
 // takes a config object out of planets.json and gives back a mesh.
 // the point of this is so main.js doesnt have to know anything about
@@ -36,6 +37,13 @@ export function makePlanet(cfg) {
   mesh.userData.pickable = true;
 
   return mesh;
+}
+
+// what main.js actually asks for now. wraps the mesh in a Planet so the
+// tilt and the spin stop fighting each other
+export function makePlanetBody(cfg) {
+  const mesh = makePlanet(cfg);
+  return new Planet(cfg, mesh);
 }
 
 export function makeSun(cfg) {

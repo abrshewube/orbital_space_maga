@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { makePlanet, makeSun } from './bodies/PlanetFactory.js';
-import { ellipticalPosition, spinAngle } from './physics/orbital.js';
+import { makePlanetBody, makeSun } from './bodies/PlanetFactory.js';
 
 // moved all the planet numbers out to a json file. editing main.js every
 // time i wanted to nudge a radius was getting old
@@ -53,15 +52,10 @@ function build(data) {
     // spreading them out with an arbitrary offset for now
     cfg.phase = i * 2.4;
 
-    const mesh = makePlanet(cfg);
-    mesh.position.x = cfg.orbitRadius;
-    scene.add(mesh);
+    const planet = makePlanetBody(cfg);
+    scene.add(planet.root);
 
-    planets.push({
-      id: cfg.id,
-      mesh: mesh,
-      config: cfg
-    });
+    planets.push(planet);
   }
 }
 
@@ -83,12 +77,7 @@ function animate() {
   simTime += 1;
 
   for (let i = 0; i < planets.length; i++) {
-    const p = planets[i];
-    ellipticalPosition(p.config, simTime, p.mesh.position);
-
-    // spin. negative rotationPeriod means it turns the other way,
-    // venus and uranus do this
-    p.mesh.rotation.y = spinAngle(p.config.rotationPeriod, simTime);
+    planets[i].update(simTime);
   }
 
   controls.update();
