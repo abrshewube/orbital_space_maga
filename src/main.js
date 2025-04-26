@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { makePlanetBody, makeSun } from './bodies/PlanetFactory.js';
+import { Timekeeper } from './physics/timekeeper.js';
 
 // moved all the planet numbers out to a json file. editing main.js every
 // time i wanted to nudge a radius was getting old
@@ -34,8 +35,7 @@ scene.add(new THREE.AmbientLight(0x222222));
 const planets = [];
 let sun = null;
 
-// sim time in days. just counts up one per frame for now
-let simTime = 0;
+const clock = new Timekeeper({ daysPerSecond: 6 });
 
 function build(data) {
   sun = makeSun(data.sun);
@@ -70,14 +70,14 @@ window.addEventListener('resize', onResize);
 function animate() {
   requestAnimationFrame(animate);
 
+  clock.tick();
+
   if (sun) {
-    sun.rotation.y += 0.001;
+    sun.rotation.y = (clock.time / 27.0) * Math.PI * 2;
   }
 
-  simTime += 1;
-
   for (let i = 0; i < planets.length; i++) {
-    planets[i].update(simTime);
+    planets[i].update(clock.time);
   }
 
   controls.update();
