@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { makePlanetBody, makeSun } from './bodies/PlanetFactory.js';
 import { Timekeeper } from './physics/timekeeper.js';
+import { OrbitRings } from './scene/OrbitRings.js';
 
 // moved all the planet numbers out to a json file. editing main.js every
 // time i wanted to nudge a radius was getting old
@@ -36,6 +37,7 @@ const planets = [];
 let sun = null;
 
 const clock = new Timekeeper({ daysPerSecond: 6 });
+const rings = new OrbitRings(scene);
 
 function build(data) {
   sun = makeSun(data.sun);
@@ -54,6 +56,7 @@ function build(data) {
 
     const planet = makePlanetBody(cfg);
     scene.add(planet.root);
+    rings.addFor(cfg);
 
     planets.push(planet);
   }
