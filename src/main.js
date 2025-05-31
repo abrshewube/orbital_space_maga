@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { makePlanetBody, makeSun } from './bodies/PlanetFactory.js';
 import { Timekeeper } from './physics/timekeeper.js';
 import { OrbitRings } from './scene/OrbitRings.js';
+import { InputMap } from './interaction/InputMap.js';
 
 // moved all the planet numbers out to a json file. editing main.js every
 // time i wanted to nudge a radius was getting old
@@ -38,6 +39,23 @@ let sun = null;
 
 const clock = new Timekeeper({ daysPerSecond: 6 });
 const rings = new OrbitRings(scene);
+const keys = new InputMap(window);
+
+keys.bind('r', 'show/hide orbit rings', function () {
+  rings.toggle();
+});
+
+keys.bind('space', 'pause time', function () {
+  clock.toggle();
+});
+
+keys.bind(',', 'slow down', function () {
+  clock.setScale(clock.getScale() / 2);
+});
+
+keys.bind('.', 'speed up', function () {
+  clock.setScale(clock.getScale() * 2);
+});
 
 function build(data) {
   sun = makeSun(data.sun);
