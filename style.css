@@ -10,3 +10,16 @@ html, body {
   width: 100vw;
   height: 100vh;
 }
+
+#debug-stats {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  color: #6f6;
+  font-family: monospace;
+  font-size: 11px;
+  line-height: 14px;
+  white-space: pre;
+  pointer-events: none;
+  text-shadow: 0 0 3px #000;
+}

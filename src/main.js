@@ -4,6 +4,7 @@ import { makePlanetBody, makeSun } from './bodies/PlanetFactory.js';
 import { Timekeeper } from './physics/timekeeper.js';
 import { OrbitRings } from './scene/OrbitRings.js';
 import { InputMap } from './interaction/InputMap.js';
+import { DebugStats } from './util/debug.js';
 
 // moved all the planet numbers out to a json file. editing main.js every
 // time i wanted to nudge a radius was getting old
@@ -41,8 +42,15 @@ const clock = new Timekeeper({ daysPerSecond: 6 });
 const rings = new OrbitRings(scene);
 const keys = new InputMap(window);
 
+const stats = new DebugStats({ visible: false });
+stats.attachRenderer(renderer);
+
 keys.bind('r', 'show/hide orbit rings', function () {
   rings.toggle();
+});
+
+keys.bind('f', 'fps counter', function () {
+  stats.toggle();
 });
 
 keys.bind('space', 'pause time', function () {
@@ -91,6 +99,7 @@ window.addEventListener('resize', onResize);
 function animate() {
   requestAnimationFrame(animate);
 
+  stats.begin();
   clock.tick();
 
   if (sun) {
@@ -104,6 +113,8 @@ function animate() {
   controls.update();
 
   renderer.render(scene, camera);
+
+  stats.end();
 }
 
 // NOTE opening index.html by double clicking does not work anymore.

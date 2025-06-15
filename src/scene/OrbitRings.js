@@ -14,7 +14,10 @@ import { orbitPathPoints } from '../physics/orbital.js';
 // kept the old line version in here behind a flag because the tubes are
 // heavy if i ever want loads of bodies.
 
-const SEGMENTS = 256;
+// was 256 + 3 radial. that is ~12k triangles just for the rings and it
+// cost me a solid 15fps on the laptop. 128 looks identical unless you
+// put your nose on an orbit
+const SEGMENTS = 128;
 const TUBE_RADIAL_SEGMENTS = 3;
 
 // how thick the ring is in scene units. scaled by orbit size so the
@@ -33,7 +36,7 @@ function segmentsFor(cfg) {
   let s = SEGMENTS;
 
   if (cfg.orbitRadius < 10) {
-    s = 160;
+    s = 96;
   }
 
   // eccentric orbits need more samples or the pointy end goes faceted
