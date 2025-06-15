@@ -5,6 +5,7 @@ import { Timekeeper } from './physics/timekeeper.js';
 import { OrbitRings } from './scene/OrbitRings.js';
 import { InputMap } from './interaction/InputMap.js';
 import { DebugStats } from './util/debug.js';
+import { Picker } from './interaction/Picker.js';
 
 // moved all the planet numbers out to a json file. editing main.js every
 // time i wanted to nudge a radius was getting old
@@ -42,6 +43,8 @@ const clock = new Timekeeper({ daysPerSecond: 6 });
 const rings = new OrbitRings(scene);
 const keys = new InputMap(window);
 
+const picker = new Picker(camera, renderer.domElement);
+
 const stats = new DebugStats({ visible: false });
 stats.attachRenderer(renderer);
 
@@ -65,9 +68,39 @@ keys.bind('.', 'speed up', function () {
   clock.setScale(clock.getScale() * 2);
 });
 
+let selected = null;
+
+function select(planet) {
+  if (selected) {
+    selected.setSelected(false);
+  }
+
+  selected = planet;
+
+  if (selected) {
+    selected.setSelected(true);
+    rings.highlight(selected.id);
+    console.log('selected', selected.name);
+  } else {
+    rings.clearHighlight();
+  }
+}
+
+picker.onSelect = function (mesh) {
+  const planet = mesh.userData.planet;
+  if (planet) {
+    select(planet);
+  }
+};
+
+picker.onMissed = function () {
+  select(null);
+};
+
 function build(data) {
   sun = makeSun(data.sun);
   scene.add(sun);
+  picker.add(sun);
 
   const light = new THREE.PointLight(0xffffff, 2.2, 0, 0);
   scene.add(light);
@@ -83,6 +116,7 @@ function build(data) {
     const planet = makePlanetBody(cfg);
     scene.add(planet.root);
     rings.addFor(cfg);
+    picker.addAll(planet.pickTargets());
 
     planets.push(planet);
   }
