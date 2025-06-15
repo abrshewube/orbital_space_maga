@@ -6,6 +6,7 @@ import { OrbitRings } from './scene/OrbitRings.js';
 import { InputMap } from './interaction/InputMap.js';
 import { DebugStats } from './util/debug.js';
 import { Picker } from './interaction/Picker.js';
+import { InfoPanel } from './ui/InfoPanel.js';
 
 // moved all the planet numbers out to a json file. editing main.js every
 // time i wanted to nudge a radius was getting old
@@ -44,6 +45,11 @@ const rings = new OrbitRings(scene);
 const keys = new InputMap(window);
 
 const picker = new Picker(camera, renderer.domElement);
+const panel = new InfoPanel();
+
+panel.onClose = function () {
+  select(null);
+};
 
 const stats = new DebugStats({ visible: false });
 stats.attachRenderer(renderer);
@@ -80,9 +86,10 @@ function select(planet) {
   if (selected) {
     selected.setSelected(true);
     rings.highlight(selected.id);
-    console.log('selected', selected.name);
+    panel.show(selected);
   } else {
     rings.clearHighlight();
+    panel.hide();
   }
 }
 

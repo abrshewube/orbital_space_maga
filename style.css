@@ -11,6 +11,62 @@ html, body {
   height: 100vh;
 }
 
+.panel {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  width: 280px;
+  background: rgba(10, 12, 20, 0.85);
+  border: 1px solid #333;
+  color: #ddd;
+  font-family: monospace;
+  font-size: 12px;
+  padding: 12px;
+}
+
+.panel.hidden {
+  display: none;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+}
+
+.panel-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: normal;
+}
+
+.panel-close {
+  background: none;
+  border: none;
+  color: #888;
+  cursor: pointer;
+  font-family: monospace;
+}
+
+.panel-chip {
+  height: 3px;
+  margin: 8px 0;
+}
+
+.panel-stats {
+  margin: 0;
+}
+
+.panel-stats dt {
+  color: #777;
+  float: left;
+  clear: left;
+  width: 110px;
+}
+
+.panel-stats dd {
+  margin: 0 0 4px 115px;
+}
+
 #debug-stats {
   position: fixed;
   top: 8px;
