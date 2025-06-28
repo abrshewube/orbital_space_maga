@@ -52,6 +52,19 @@ html, body {
   margin: 8px 0;
 }
 
+.panel-blurb {
+  margin: 8px 0;
+  line-height: 16px;
+  color: #bbb;
+}
+
+.panel-note {
+  margin: 10px 0 0 0;
+  color: #666;
+  font-style: italic;
+  line-height: 15px;
+}
+
 .panel-stats {
   margin: 0;
 }

@@ -1,3 +1,13 @@
+import {
+  factsFor,
+  formatMass,
+  formatDistance,
+  formatPeriod,
+  formatDayLength,
+  formatTemp,
+  formatGravity
+} from '../data/facts.js';
+
 // the panel that slides in when you click a planet.
 //
 // this is plain dom on top of the canvas, not drawn in three. text in
@@ -54,13 +64,23 @@ export class InfoPanel {
     this.chip = document.createElement('div');
     this.chip.className = 'panel-chip';
 
+    // the readable paragraph
+    this.blurbEl = document.createElement('p');
+    this.blurbEl.className = 'panel-blurb';
+
     // the stats table
     this.statsEl = document.createElement('dl');
     this.statsEl.className = 'panel-stats';
 
+    // the little italic line at the bottom
+    this.noteEl = document.createElement('p');
+    this.noteEl.className = 'panel-note';
+
     this.el.appendChild(this.header);
     this.el.appendChild(this.chip);
+    this.el.appendChild(this.blurbEl);
     this.el.appendChild(this.statsEl);
+    this.el.appendChild(this.noteEl);
   }
 
   // key/value row
@@ -87,17 +107,31 @@ export class InfoPanel {
     // this is 16 nodes, not a react app
     this.statsEl.innerHTML = '';
 
-    this._addStat('radius', cfg.radius.toFixed(2) + ' units');
-    this._addStat('orbit', cfg.orbitRadius.toFixed(1) + ' units');
-    this._addStat('eccentricity', (cfg.eccentricity || 0).toFixed(4));
-    this._addStat('inclination', (cfg.inclination || 0).toFixed(2) + ' deg');
-    this._addStat('axial tilt', (cfg.axialTilt || 0).toFixed(2) + ' deg');
+    const f = factsFor(planet.id);
 
-    const rp = cfg.rotationPeriod;
-    if (rp) {
-      const retro = rp < 0 ? ' (backwards)' : '';
-      this._addStat('day length', Math.abs(rp).toFixed(2) + ' earth days' + retro);
+    if (f) {
+      this.blurbEl.textContent = f.blurb;
+      this.noteEl.textContent = f.note || '';
+
+      this._addStat('diameter', Math.round(f.diameter).toLocaleString() + ' km');
+      this._addStat('mass', formatMass(f.mass));
+      this._addStat('from sun', formatDistance(f.distanceFromSun));
+      this._addStat('year', formatPeriod(f.orbitalPeriod));
+      this._addStat('day', formatDayLength(f.dayLength));
+      this._addStat('moons', String(f.moons));
+      this._addStat('surface', formatTemp(f.surfaceTemp));
+      this._addStat('gravity', formatGravity(f.gravity));
+
+      if (f.discovered) {
+        this._addStat('discovered', String(f.discovered));
+      }
+    } else {
+      this.blurbEl.textContent = '';
+      this.noteEl.textContent = '';
     }
+
+    this._addStat('tilt', (cfg.axialTilt || 0).toFixed(1) + ' deg');
+    this._addStat('eccentricity', (cfg.eccentricity || 0).toFixed(4));
 
     this.el.classList.remove('hidden');
   }
