@@ -7,6 +7,7 @@ import { InputMap } from './interaction/InputMap.js';
 import { DebugStats } from './util/debug.js';
 import { Picker } from './interaction/Picker.js';
 import { InfoPanel } from './ui/InfoPanel.js';
+import { Ship } from './game/Ship.js';
 
 // moved all the planet numbers out to a json file. editing main.js every
 // time i wanted to nudge a radius was getting old
@@ -104,6 +105,10 @@ picker.onMissed = function () {
   select(null);
 };
 
+const ship = new Ship();
+ship.root.position.set(0, 1.5, 16);
+scene.add(ship.root);
+
 function build(data) {
   sun = makeSun(data.sun);
   scene.add(sun);
@@ -150,6 +155,8 @@ function animate() {
   for (let i = 0; i < planets.length; i++) {
     planets[i].update(clock.time);
   }
+
+  ship.update();
 
   controls.update();
 
