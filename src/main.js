@@ -8,6 +8,7 @@ import { DebugStats } from './util/debug.js';
 import { Picker } from './interaction/Picker.js';
 import { InfoPanel } from './ui/InfoPanel.js';
 import { Ship } from './game/Ship.js';
+import { FlightControls } from './game/FlightControls.js';
 
 // moved all the planet numbers out to a json file. editing main.js every
 // time i wanted to nudge a radius was getting old
@@ -109,6 +110,12 @@ const ship = new Ship();
 ship.root.position.set(0, 1.5, 16);
 scene.add(ship.root);
 
+const flight = new FlightControls(ship, renderer.domElement);
+
+keys.bind('x', 'inertia dampeners', function () {
+  flight.toggleDampeners();
+});
+
 function build(data) {
   sun = makeSun(data.sun);
   scene.add(sun);
@@ -147,6 +154,8 @@ function animate() {
 
   stats.begin();
   clock.tick();
+
+  flight.update(clock.lastDelta);
 
   if (sun) {
     sun.rotation.y = (clock.time / 27.0) * Math.PI * 2;
