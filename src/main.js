@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { makePlanetBody, makeSun } from './bodies/PlanetFactory.js';
 import { Timekeeper } from './physics/timekeeper.js';
 import { OrbitRings } from './scene/OrbitRings.js';
@@ -9,6 +8,7 @@ import { Picker } from './interaction/Picker.js';
 import { InfoPanel } from './ui/InfoPanel.js';
 import { Ship } from './game/Ship.js';
 import { FlightControls } from './game/FlightControls.js';
+import { ChaseCamera } from './game/ChaseCamera.js';
 
 // moved all the planet numbers out to a json file. editing main.js every
 // time i wanted to nudge a radius was getting old
@@ -31,11 +31,6 @@ camera.position.z = 45;
 camera.position.y = 18;
 camera.lookAt(0, 0, 0);
 
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true;
-controls.dampingFactor = 0.05;
-controls.minDistance = 3;
-controls.maxDistance = 400;
 
 scene.add(new THREE.AmbientLight(0x222222));
 
@@ -111,9 +106,15 @@ ship.root.position.set(0, 1.5, 16);
 scene.add(ship.root);
 
 const flight = new FlightControls(ship, renderer.domElement);
+const chase = new ChaseCamera(camera, ship);
+chase.snap();
 
 keys.bind('x', 'inertia dampeners', function () {
   flight.toggleDampeners();
+});
+
+keys.bind('c', 'camera view', function () {
+  chase.cycleMode();
 });
 
 function build(data) {
@@ -167,7 +168,7 @@ function animate() {
 
   ship.update();
 
-  controls.update();
+  chase.update(clock.realDelta);
 
   renderer.render(scene, camera);
 
