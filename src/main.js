@@ -155,7 +155,7 @@ function animate() {
   stats.begin();
   clock.tick();
 
-  flight.update(clock.lastDelta);
+  flight.update(clock.realDelta);
 
   if (sun) {
     sun.rotation.y = (clock.time / 27.0) * Math.PI * 2;

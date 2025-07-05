@@ -24,6 +24,9 @@ export class Timekeeper {
     // dt of the last frame in sim days, handy for the fps readout
     this.lastDelta = 0;
 
+    // real seconds last frame. the ship runs off this, not sim days
+    this.realDelta = 0;
+
     // if the tab goes into the background requestAnimationFrame stops
     // firing, then you come back and get a dt of 40 seconds and every
     // planet teleports. clamp it.
@@ -48,6 +51,7 @@ export class Timekeeper {
     }
 
     this._accumRealSeconds += elapsed;
+    this.realDelta = elapsed;
 
     if (this.paused) {
       this.lastDelta = 0;
