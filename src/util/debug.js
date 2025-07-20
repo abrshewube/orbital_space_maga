@@ -1,7 +1,4 @@
-// little stats readout in the corner. i added this because the tube
-// rings tanked the framerate and i had no idea by how much, i was just
-// going "feels laggy". turns out 8 orbits at 256 segments with 3 radial
-// segments each is ~12k triangles of nothing.
+// stats readout in the corner. "feels laggy" is not a measurement.
 
 export class DebugStats {
 

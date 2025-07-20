@@ -1,9 +1,7 @@
 import * as THREE from 'three';
 import { Planet } from './Planet.js';
 
-// takes a config object out of planets.json and gives back a mesh.
-// the point of this is so main.js doesnt have to know anything about
-// geometry or materials, it just asks for a planet.
+// config object in, mesh out. main.js knows nothing about geometry.
 
 const DEG = Math.PI / 180;
 

@@ -1,10 +1,5 @@
-// real numbers and blurbs for the info panel. the json file is for stuff
-// the renderer needs (radius, orbit, colour). this is for stuff a person
-// reads. keeping them apart because i kept scrolling past paragraphs of
-// text looking for an orbit radius to tweak.
-//
-// numbers from wikipedia / nasa fact sheets. took ages to type out.
-// mass is in kg, distances in km, temps in celsius.
+// numbers a person reads. json is for what the renderer needs.
+// mass in kg, distance in km, temp in celsius. source: nasa fact sheets.
 
 export const FACTS = {
 

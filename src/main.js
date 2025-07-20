@@ -10,8 +10,6 @@ import { Ship } from './game/Ship.js';
 import { FlightControls } from './game/FlightControls.js';
 import { ChaseCamera } from './game/ChaseCamera.js';
 
-// moved all the planet numbers out to a json file. editing main.js every
-// time i wanted to nudge a radius was getting old
 
 const canvas = document.getElementById('c');
 
@@ -175,9 +173,7 @@ function animate() {
   stats.end();
 }
 
-// NOTE opening index.html by double clicking does not work anymore.
-// fetch refuses file:// urls (CORS). spent 20 min on this thinking
-// my json was malformed. you need an actual http server.
+// needs an http server, fetch refuses file:// urls
 fetch('src/data/planets.json')
   .then(function (res) {
     if (!res.ok) {

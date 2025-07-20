@@ -1,6 +1,5 @@
-// simTime was literally "+= 1 every frame" which means the whole system
-// runs faster on a 144hz monitor than on a 60hz one. embarrassing.
-// this tracks real elapsed time and converts it into sim days.
+// real elapsed time -> sim days. was +=1 per frame, which ran faster on
+// a 144hz screen.
 
 export class Timekeeper {
 

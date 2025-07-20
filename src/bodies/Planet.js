@@ -1,22 +1,8 @@
 import * as THREE from 'three';
 import { ellipticalPosition, spinAngle, DEG2RAD } from '../physics/orbital.js';
 
-// this exists because of a bug that took me ages to work out.
-//
-// i had the axial tilt as mesh.rotation.z and the daily spin as
-// mesh.rotation.y, on the same object. three applies euler angles in
-// XYZ order so the y spin happens BEFORE the z tilt gets applied, which
-// means the planet spins around the straight up axis and the tilt just
-// rotates the result. earth was wobbling like a dropped coin instead of
-// spinning on a tilted axis.
-//
-// the fix is a group per transform:
-//
-//   root      -> moves along the orbit, never rotates
-//     tilt    -> rotated once at setup, never touched again
-//       mesh  -> spins on its own y, which is now the tilted y
-//
-// obvious in hindsight.
+// one group per transform: root orbits, tilt is set once, mesh spins.
+// tilt and spin on the same object fight each other (euler order).
 
 export class Planet {
 

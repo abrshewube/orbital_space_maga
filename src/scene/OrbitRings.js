@@ -1,18 +1,8 @@
 import * as THREE from 'three';
 import { orbitPathPoints } from '../physics/orbital.js';
 
-// draws the path each planet follows so you can see the shape of the
-// orbits even when the planet is on the far side of the sun.
-//
-// second attempt at this. THREE.Line gives you a 1 pixel line that
-// aliases horribly and flickers when you move the camera, and linewidth
-// does nothing on windows because of how ANGLE handles it. so now the
-// rings are actual geometry - a very thin tube swept along the orbit
-// path. costs more but it looks like a solid ring instead of a dotted
-// mess.
-//
-// kept the old line version in here behind a flag because the tubes are
-// heavy if i ever want loads of bodies.
+// orbit paths as thin tubes. linewidth is ignored on windows so plain
+// lines looked like a dotted mess. line mode kept behind a flag.
 
 // was 256 + 3 radial. that is ~12k triangles just for the rings and it
 // cost me a solid 15fps on the laptop. 128 looks identical unless you

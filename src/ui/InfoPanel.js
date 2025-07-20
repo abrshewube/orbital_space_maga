@@ -8,12 +8,8 @@ import {
   formatGravity
 } from '../data/facts.js';
 
-// the panel that slides in when you click a planet.
-//
-// this is plain dom on top of the canvas, not drawn in three. text in
-// webgl means either sprite sheets or a whole font loader and for a
-// readable paragraph html wins easily. it also means i get text
-// selection and ctrl+f for free.
+// panel for the selected planet. plain dom over the canvas, text in
+// webgl is not worth it.
 
 export class InfoPanel {
 

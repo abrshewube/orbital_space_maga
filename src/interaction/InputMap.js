@@ -1,6 +1,4 @@
-// keyboard handling. started as one keydown listener in main.js with a
-// switch statement and it got out of hand within about a day, so now
-// bindings get registered by name and this thing owns the listener.
+// keyboard bindings by name. was a switch statement in main.js.
 
 export class InputMap {
 

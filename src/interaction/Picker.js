@@ -1,12 +1,7 @@
 import * as THREE from 'three';
 
-// clicking on planets.
-//
-// the fiddly part isnt the raycast, its that orbitcontrols also wants
-// the mouse. if you drag to rotate the camera and happen to let go over
-// a planet, thats a click as far as the dom is concerned and the camera
-// flies off to mars. so i track where the pointer went down and only
-// count it as a click if it hasnt moved much.
+// clicking on planets. a drag that ends over a planet is not a click,
+// so track where the pointer went down.
 
 const DRAG_SLOP = 6;      // pixels of movement still counts as a click
 const CLICK_TIME = 400;   // ms, holding longer than this isnt a click either

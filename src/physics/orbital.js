@@ -1,9 +1,5 @@
-// all the orbit math lives here now. main.js was starting to look like
-// a maths textbook and i couldnt find anything in it.
-//
-// nothing in here is a real physics sim. there is no gravity, no n-body,
-// nothing integrating forces. every body just gets told where it should
-// be for a given time value. parametric, not simulated.
+// orbit math. parametric, not simulated - no gravity, bodies are just
+// told where to be for a given time.
 
 export const TWO_PI = Math.PI * 2;
 export const DEG2RAD = Math.PI / 180;
@@ -65,18 +61,8 @@ export function spinAngle(rotationPeriod, time) {
   return wrapAngle((time / rotationPeriod) * TWO_PI);
 }
 
-// ---- elliptical orbits -------------------------------------------------
-//
-// read about this for way too long last night. the short version:
-//
-//   mean anomaly M     = where the body would be if it moved at a constant
-//                        rate. easy to compute, not where the body actually is
-//   eccentric anomaly E = the angle you need to go from M to a real position
-//                        on the ellipse. no closed form solution, M = E - e*sin(E)
-//                        has to be solved numerically
-//   true anomaly v     = the actual angle from the focus to the body
-//
-// so M -> E needs iteration, then E -> v is just trig.
+// elliptical orbits. M (constant rate) -> E (needs iteration, no closed
+// form) -> v (real angle from the sun).
 
 const KEPLER_TOL = 1e-8;
 const KEPLER_MAX_ITER = 24;
