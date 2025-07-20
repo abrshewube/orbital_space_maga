@@ -9,6 +9,7 @@ import { InfoPanel } from './ui/InfoPanel.js';
 import { Ship } from './game/Ship.js';
 import { FlightControls } from './game/FlightControls.js';
 import { ChaseCamera } from './game/ChaseCamera.js';
+import { HUD } from './ui/HUD.js';
 
 
 const canvas = document.getElementById('c');
@@ -107,6 +108,9 @@ const flight = new FlightControls(ship, renderer.domElement);
 const chase = new ChaseCamera(camera, ship);
 chase.snap();
 
+const hud = new HUD();
+hud.setObjective('fly around. shift to burn, wasd to steer');
+
 keys.bind('x', 'inertia dampeners', function () {
   flight.toggleDampeners();
 });
@@ -165,6 +169,7 @@ function animate() {
   }
 
   ship.update();
+  hud.update(ship, chase.mode);
 
   chase.update(clock.realDelta);
 

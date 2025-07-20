@@ -11,6 +11,171 @@ html, body {
   height: 100vh;
 }
 
+#hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  font-family: monospace;
+  color: #9fe6ff;
+  text-shadow: 0 0 4px rgba(0, 0, 0, 0.9);
+}
+
+#reticle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+}
+
+.ret-dot {
+  position: absolute;
+  left: 18px;
+  top: 18px;
+  width: 4px;
+  height: 4px;
+  background: #9fe6ff;
+}
+
+.ret-ring {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(159, 230, 255, 0.4);
+  border-radius: 50%;
+}
+
+.ret-hot .ret-dot {
+  background: #ff6b5e;
+}
+
+.ret-hot .ret-ring {
+  border-color: rgba(255, 107, 94, 0.8);
+}
+
+.hud-block {
+  position: absolute;
+  bottom: 20px;
+}
+
+.hud-left {
+  left: 20px;
+}
+
+.hud-right {
+  right: 20px;
+  text-align: right;
+}
+
+.bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 11px;
+}
+
+.bar-label {
+  width: 34px;
+  color: #6f8fa0;
+}
+
+.bar-track {
+  width: 150px;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(159, 230, 255, 0.25);
+}
+
+.bar-fill {
+  height: 100%;
+  transition: width 120ms linear;
+}
+
+.bar-hull {
+  background: #5ee0a0;
+}
+
+.bar-fuel {
+  background: #e0c05e;
+}
+
+.bar-critical {
+  background: #ff5e5e;
+}
+
+.bar-num {
+  width: 30px;
+  font-size: 11px;
+}
+
+.hud-readout {
+  font-size: 18px;
+}
+
+.hud-score {
+  color: #ffd27a;
+  font-size: 22px;
+}
+
+.hud-small {
+  font-size: 11px;
+  color: #6f8fa0;
+  text-transform: uppercase;
+}
+
+#objective {
+  position: absolute;
+  top: 24px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 13px;
+  color: #cfe9f5;
+}
+
+#toasts {
+  position: absolute;
+  top: 56px;
+  left: 0;
+  right: 0;
+  text-align: center;
+}
+
+.toast {
+  font-size: 14px;
+  margin: 3px 0;
+}
+
+.toast-good {
+  color: #5ee0a0;
+}
+
+.toast-bad {
+  color: #ff8a7a;
+}
+
+.toast-big {
+  font-size: 20px;
+  color: #ffd27a;
+}
+
+#damage-flash {
+  position: absolute;
+  inset: 0;
+  background: #ff2b2b;
+  opacity: 0;
+}
+
+#damage-flash.flash-on {
+  animation: dmg 320ms ease-out;
+}
+
+@keyframes dmg {
+  0% { opacity: 0.35; }
+  100% { opacity: 0; }
+}
+
 .panel {
   position: fixed;
   top: 20px;
