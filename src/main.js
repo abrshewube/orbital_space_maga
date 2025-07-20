@@ -10,6 +10,7 @@ import { Ship } from './game/Ship.js';
 import { FlightControls } from './game/FlightControls.js';
 import { ChaseCamera } from './game/ChaseCamera.js';
 import { HUD } from './ui/HUD.js';
+import { AsteroidField } from './game/AsteroidField.js';
 
 
 const canvas = document.getElementById('c');
@@ -111,6 +112,8 @@ chase.snap();
 const hud = new HUD();
 hud.setObjective('fly around. shift to burn, wasd to steer');
 
+const belt = new AsteroidField(scene);
+
 keys.bind('x', 'inertia dampeners', function () {
   flight.toggleDampeners();
 });
@@ -167,6 +170,8 @@ function animate() {
   for (let i = 0; i < planets.length; i++) {
     planets[i].update(clock.time);
   }
+
+  belt.update(clock.time);
 
   ship.update();
   hud.update(ship, chase.mode);
