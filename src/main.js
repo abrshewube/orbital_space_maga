@@ -11,6 +11,7 @@ import { FlightControls } from './game/FlightControls.js';
 import { ChaseCamera } from './game/ChaseCamera.js';
 import { HUD } from './ui/HUD.js';
 import { AsteroidField } from './game/AsteroidField.js';
+import { CollisionSystem } from './game/Collision.js';
 
 
 const canvas = document.getElementById('c');
@@ -114,6 +115,8 @@ hud.setObjective('fly around. shift to burn, wasd to steer');
 
 const belt = new AsteroidField(scene);
 
+let collisions = null;
+
 keys.bind('x', 'inertia dampeners', function () {
   flight.toggleDampeners();
 });
@@ -145,6 +148,18 @@ function build(data) {
 
     planets.push(planet);
   }
+
+  collisions = new CollisionSystem(ship, belt, planets, sun);
+
+  collisions.onAsteroidHit = function (idx, dmg) {
+    hud.flashDamage();
+    hud.toast('hull -' + Math.round(dmg), 'bad');
+    chase.addShake(0.5);
+  };
+
+  collisions.onSunHit = function () {
+    hud.toast('you flew into the sun', 'bad');
+  };
 }
 
 function onResize() {
@@ -172,6 +187,10 @@ function animate() {
   }
 
   belt.update(clock.time);
+
+  if (collisions) {
+    collisions.update(clock.realDelta, clock.time);
+  }
 
   ship.update();
   hud.update(ship, chase.mode);
