@@ -44,7 +44,7 @@ export class CollisionSystem {
   }
 
   _checkBelt(time) {
-    const found = this.belt.near(this._shipPos, 3.0, time, this._nearby);
+    const found = this.belt.near(this._shipPos, 1.2, time, this._nearby);
 
     for (let i = 0; i < found.length; i++) {
       const idx = found[i];
@@ -52,7 +52,10 @@ export class CollisionSystem {
       this.belt.worldPosition(idx, time, this._other);
 
       const dist = this._shipPos.distanceTo(this._other);
-      const limit = this.ship.radius + this.belt.mesh.geometry.parameters.radius;
+
+      // the shared geometry is a unit sphere, the real size is the
+      // per instance scale. was colliding with invisible 1 unit rocks
+      const limit = this.ship.radius + this.belt.getRadius(idx);
 
       if (dist < limit) {
         this._resolve(this._other, limit, dist);
