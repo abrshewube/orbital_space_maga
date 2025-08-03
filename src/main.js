@@ -12,6 +12,7 @@ import { ChaseCamera } from './game/ChaseCamera.js';
 import { HUD } from './ui/HUD.js';
 import { AsteroidField } from './game/AsteroidField.js';
 import { CollisionSystem } from './game/Collision.js';
+import { Weapons } from './game/Weapons.js';
 
 
 const canvas = document.getElementById('c');
@@ -115,7 +116,29 @@ hud.setObjective('fly around. shift to burn, wasd to steer');
 
 const belt = new AsteroidField(scene);
 
+const guns = new Weapons(scene, ship);
+
+guns.onHit = function (idx, killed) {
+  if (killed) {
+    hud.addScore(25);
+    hud.toast('+25', 'good');
+  }
+};
+
 let collisions = null;
+
+// hold to fire
+let firing = false;
+
+renderer.domElement.addEventListener('pointerdown', function (ev) {
+  if (ev.button === 0) {
+    firing = true;
+  }
+});
+
+window.addEventListener('pointerup', function () {
+  firing = false;
+});
 
 keys.bind('x', 'inertia dampeners', function () {
   flight.toggleDampeners();
@@ -187,6 +210,12 @@ function animate() {
   }
 
   belt.update(clock.time);
+
+  if (firing) {
+    guns.fire();
+  }
+
+  guns.update(clock.realDelta, belt, clock.time);
 
   if (collisions) {
     collisions.update(clock.realDelta, clock.time);
