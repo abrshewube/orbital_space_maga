@@ -13,6 +13,7 @@ import { HUD } from './ui/HUD.js';
 import { AsteroidField } from './game/AsteroidField.js';
 import { CollisionSystem } from './game/Collision.js';
 import { Weapons } from './game/Weapons.js';
+import { Explosions } from './game/Explosions.js';
 
 
 const canvas = document.getElementById('c');
@@ -117,11 +118,14 @@ hud.setObjective('fly around. shift to burn, wasd to steer');
 const belt = new AsteroidField(scene);
 
 const guns = new Weapons(scene, ship);
+const fx = new Explosions(scene);
 
-guns.onHit = function (idx, killed) {
+guns.onHit = function (idx, killed, at) {
   if (killed) {
+    fx.burst(at, belt.getRadius(idx) * 6, 0xffb066);
     hud.addScore(25);
-    hud.toast('+25', 'good');
+  } else {
+    fx.burst(at, 0.4, 0xaad8ff);
   }
 };
 
@@ -216,6 +220,7 @@ function animate() {
   }
 
   guns.update(clock.realDelta, belt, clock.time);
+  fx.update(clock.realDelta);
 
   if (collisions) {
     collisions.update(clock.realDelta, clock.time);
