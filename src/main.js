@@ -15,6 +15,7 @@ import { CollisionSystem } from './game/Collision.js';
 import { Weapons } from './game/Weapons.js';
 import { Explosions } from './game/Explosions.js';
 import { DroneManager } from './game/Drones.js';
+import { EnemyFire } from './game/EnemyFire.js';
 
 
 const canvas = document.getElementById('c');
@@ -131,6 +132,20 @@ guns.onHit = function (idx, killed, at) {
 };
 
 const drones = new DroneManager(scene, { max: 12 });
+const enemyFire = new EnemyFire(scene);
+
+enemyFire.onPlayerHit = function (dmg) {
+  hud.flashDamage();
+  chase.addShake(0.35);
+};
+
+guns.onDroneHit = function (drone, killed) {
+  if (killed) {
+    fx.burst(drone.root.position, 2.2, 0xff8855);
+    hud.addScore(150);
+    hud.toast('drone down +150', 'good');
+  }
+};
 
 keys.bind('p', 'spawn a wave (testing)', function () {
   drones.spawnWave(4, ship.root.position, 38);
@@ -227,9 +242,11 @@ function animate() {
     guns.fire();
   }
 
-  guns.update(clock.realDelta, belt, clock.time);
+  guns.update(clock.realDelta, belt, clock.time, drones);
   fx.update(clock.realDelta);
-  drones.update(clock.realDelta, ship);
+
+  enemyFire.addAll(drones.update(clock.realDelta, ship));
+  enemyFire.update(clock.realDelta, ship);
 
   if (collisions) {
     collisions.update(clock.realDelta, clock.time);

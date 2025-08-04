@@ -8,6 +8,7 @@ const SPEED = 60;
 const LIFE = 2.2;
 const COOLDOWN = 0.14;
 const DAMAGE = 1;
+const DRONE_DAMAGE = 8;
 const POOL_SIZE = 64;
 
 export class Weapons {
@@ -20,6 +21,7 @@ export class Weapons {
     this.enabled = true;
 
     this.onHit = null;
+    this.onDroneHit = null;
 
     this._fwd = new THREE.Vector3();
     this._muzzle = new THREE.Vector3();
@@ -54,7 +56,7 @@ export class Weapons {
     }
   }
 
-  update(dt, belt, time) {
+  update(dt, belt, time, drones) {
     if (this.cooldown > 0) {
       this.cooldown -= dt;
     }
@@ -72,10 +74,44 @@ export class Weapons {
       this._step.copy(s.velocity).multiplyScalar(dt);
       s.mesh.position.add(this._step);
 
+      // drones first, theyre the thing youre actually aiming at
+      if (drones && this._checkDrones(s, drones)) {
+        this._release(i);
+        continue;
+      }
+
       if (belt && this._checkBelt(s, belt, time)) {
         this._release(i);
       }
     }
+  }
+
+  _checkDrones(shot, drones) {
+    for (let i = 0; i < drones.drones.length; i++) {
+      const d = drones.drones[i];
+
+      if (!d.alive) {
+        continue;
+      }
+
+      const r = d.radius + 0.08;
+
+      if (shot.mesh.position.distanceToSquared(d.root.position) < r * r) {
+        const killed = d.damage(DRONE_DAMAGE);
+
+        if (this.onDroneHit) {
+          this.onDroneHit(d, killed);
+        }
+
+        if (killed) {
+          d.kill();
+        }
+
+        return true;
+      }
+    }
+
+    return false;
   }
 
   _checkBelt(shot, belt, time) {
