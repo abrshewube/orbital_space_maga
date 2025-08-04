@@ -1,12 +1,14 @@
 import * as THREE from 'three';
 
-// front cannon. projectiles are little glowing capsules that travel in a
-// straight line and expire.
+// front cannon. projectiles come out of a fixed pool - making a new mesh
+// and material per shot was dropping a frame every second or so once i
+// held the button down.
 
 const SPEED = 60;
 const LIFE = 2.2;
 const COOLDOWN = 0.14;
 const DAMAGE = 1;
+const POOL_SIZE = 64;
 
 export class Weapons {
 
@@ -14,7 +16,6 @@ export class Weapons {
     this.scene = scene;
     this.ship = ship;
 
-    this.shots = [];
     this.cooldown = 0;
     this.enabled = true;
 
@@ -26,6 +27,31 @@ export class Weapons {
     this._target = new THREE.Vector3();
 
     this.geometry = new THREE.CapsuleGeometry(0.035, 0.42, 4, 6);
+
+    // one material for every shot. they all look the same so the only
+    // thing i lose is per shot opacity fade
+    this.material = new THREE.MeshBasicMaterial({
+      color: 0x8ef0ff,
+      transparent: true,
+      opacity: 0.95
+    });
+
+    this.pool = [];
+    this.active = [];
+
+    for (let i = 0; i < POOL_SIZE; i++) {
+      const mesh = new THREE.Mesh(this.geometry, this.material);
+      mesh.visible = false;
+      mesh.frustumCulled = false;
+      this.scene.add(mesh);
+
+      this.pool.push({
+        mesh: mesh,
+        velocity: new THREE.Vector3(),
+        life: 0,
+        live: false
+      });
+    }
   }
 
   update(dt, belt, time) {
@@ -33,26 +59,21 @@ export class Weapons {
       this.cooldown -= dt;
     }
 
-    for (let i = this.shots.length - 1; i >= 0; i--) {
-      const s = this.shots[i];
+    for (let i = this.active.length - 1; i >= 0; i--) {
+      const s = this.active[i];
 
       s.life -= dt;
 
       if (s.life <= 0) {
-        this._kill(i);
+        this._release(i);
         continue;
       }
 
       this._step.copy(s.velocity).multiplyScalar(dt);
       s.mesh.position.add(this._step);
 
-      // fade out near the end so they dont just blink off
-      if (s.life < 0.4) {
-        s.mesh.material.opacity = s.life / 0.4;
-      }
-
       if (belt && this._checkBelt(s, belt, time)) {
-        this._kill(i);
+        this._release(i);
       }
     }
   }
@@ -86,54 +107,60 @@ export class Weapons {
       return false;
     }
 
+    const shot = this.pool.pop();
+
+    // pool dry, youre firing faster than things expire. just skip
+    if (!shot) {
+      return false;
+    }
+
     this.cooldown = COOLDOWN;
 
     this.ship.getForward(this._fwd);
-
     this._muzzle.copy(this.ship.root.position).addScaledVector(this._fwd, 0.7);
 
-    const mat = new THREE.MeshBasicMaterial({
-      color: 0x8ef0ff,
-      transparent: true,
-      opacity: 1
-    });
+    shot.mesh.position.copy(this._muzzle);
+    shot.mesh.quaternion.copy(this.ship.root.quaternion);
+    shot.mesh.rotateX(Math.PI / 2);
+    shot.mesh.visible = true;
 
-    const mesh = new THREE.Mesh(this.geometry, mat);
-    mesh.position.copy(this._muzzle);
-    mesh.quaternion.copy(this.ship.root.quaternion);
-    mesh.rotateX(Math.PI / 2);
+    // inherit ship velocity or you overtake your own shots
+    shot.velocity.copy(this._fwd).multiplyScalar(SPEED).add(this.ship.velocity);
+    shot.life = LIFE;
+    shot.live = true;
 
-    this.scene.add(mesh);
-
-    // inherit the ship velocity, otherwise flying fast means you
-    // overtake your own shots
-    const vel = this._fwd.clone().multiplyScalar(SPEED).add(this.ship.velocity);
-
-    this.shots.push({
-      mesh: mesh,
-      velocity: vel,
-      life: LIFE
-    });
+    this.active.push(shot);
 
     return true;
   }
 
-  _kill(i) {
-    const s = this.shots[i];
+  _release(i) {
+    const s = this.active[i];
 
-    this.scene.remove(s.mesh);
-    s.mesh.material.dispose();
+    s.mesh.visible = false;
+    s.live = false;
 
-    this.shots.splice(i, 1);
+    this.active.splice(i, 1);
+    this.pool.push(s);
   }
 
   clear() {
-    while (this.shots.length > 0) {
-      this._kill(this.shots.length - 1);
+    while (this.active.length > 0) {
+      this._release(this.active.length - 1);
     }
   }
 
   count() {
-    return this.shots.length;
+    return this.active.length;
+  }
+
+  dispose() {
+    this.clear();
+    this.geometry.dispose();
+    this.material.dispose();
+
+    for (let i = 0; i < this.pool.length; i++) {
+      this.scene.remove(this.pool[i].mesh);
+    }
   }
 }
