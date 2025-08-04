@@ -14,6 +14,7 @@ import { AsteroidField } from './game/AsteroidField.js';
 import { CollisionSystem } from './game/Collision.js';
 import { Weapons } from './game/Weapons.js';
 import { Explosions } from './game/Explosions.js';
+import { DroneManager } from './game/Drones.js';
 
 
 const canvas = document.getElementById('c');
@@ -129,6 +130,13 @@ guns.onHit = function (idx, killed, at) {
   }
 };
 
+const drones = new DroneManager(scene, { max: 12 });
+
+keys.bind('p', 'spawn a wave (testing)', function () {
+  drones.spawnWave(4, ship.root.position, 38);
+  hud.toast('drones inbound', 'bad');
+});
+
 let collisions = null;
 
 // hold to fire
@@ -221,6 +229,7 @@ function animate() {
 
   guns.update(clock.realDelta, belt, clock.time);
   fx.update(clock.realDelta);
+  drones.update(clock.realDelta, ship);
 
   if (collisions) {
     collisions.update(clock.realDelta, clock.time);
