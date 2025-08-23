@@ -19,6 +19,7 @@ import { DroneManager } from './game/Drones.js';
 import { EnemyFire } from './game/EnemyFire.js';
 import { GameState, STATE } from './game/GameState.js';
 import { Screens } from './ui/Screens.js';
+import { Starfield } from './scene/Starfield.js';
 
 
 const canvas = document.getElementById('c');
@@ -121,6 +122,7 @@ const hud = new HUD();
 hud.setObjective('fly around. shift to burn, wasd to steer');
 
 const belt = new AsteroidField(scene);
+const stars = new Starfield(scene);
 
 const guns = new Weapons(scene, ship);
 const fx = new Explosions(scene);
@@ -315,6 +317,7 @@ function animate() {
   hud.update(ship, chase.mode);
 
   chase.update(dt);
+  stars.update(camera.position);
 
   renderer.render(scene, camera);
 
