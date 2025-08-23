@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { makePlanetBody, makeSun } from './bodies/PlanetFactory.js';
+
 import { Timekeeper } from './physics/timekeeper.js';
 import { OrbitRings } from './scene/OrbitRings.js';
 import { InputMap } from './interaction/InputMap.js';
@@ -16,6 +17,8 @@ import { Weapons } from './game/Weapons.js';
 import { Explosions } from './game/Explosions.js';
 import { DroneManager } from './game/Drones.js';
 import { EnemyFire } from './game/EnemyFire.js';
+import { GameState, STATE } from './game/GameState.js';
+import { Screens } from './ui/Screens.js';
 
 
 const canvas = document.getElementById('c');
@@ -126,13 +129,45 @@ guns.onHit = function (idx, killed, at) {
   if (killed) {
     fx.burst(at, belt.getRadius(idx) * 6, 0xffb066);
     hud.addScore(25);
+    game.addScore(25);
+    game.rocksDestroyed++;
   } else {
     fx.burst(at, 0.4, 0xaad8ff);
   }
 };
 
+const game = new GameState();
+const screens = new Screens(game);
+
 const drones = new DroneManager(scene, { max: 12 });
 const enemyFire = new EnemyFire(scene);
+
+function startRun() {
+  ship.respawn(new THREE.Vector3(0, 1.5, 16));
+  chase.snap();
+
+  drones.killAll();
+  enemyFire.clear();
+  guns.clear();
+  fx.clear();
+  belt.reset();
+
+  hud.score = 0;
+  hud.setVisible(true);
+
+  game.start();
+}
+
+screens.onStart = startRun;
+screens.onRestart = startRun;
+
+screens.onResume = function () {
+  game.togglePause();
+};
+
+keys.bind('esc', 'pause', function () {
+  game.togglePause();
+});
 
 enemyFire.onPlayerHit = function (dmg) {
   hud.flashDamage();
@@ -143,6 +178,8 @@ guns.onDroneHit = function (drone, killed) {
   if (killed) {
     fx.burst(drone.root.position, 2.2, 0xff8855);
     hud.addScore(150);
+    game.addScore(150);
+    game.kills++;
     hud.toast('drone down +150', 'good');
   }
 };
@@ -226,7 +263,12 @@ function animate() {
   stats.begin();
   clock.tick();
 
-  flight.update(clock.realDelta);
+  const dt = clock.realDelta;
+  const live = game.isPlaying();
+
+  if (live) {
+    flight.update(dt);
+  }
 
   if (sun) {
     sun.rotation.y = (clock.time / 27.0) * Math.PI * 2;
@@ -238,24 +280,41 @@ function animate() {
 
   belt.update(clock.time);
 
-  if (firing) {
-    guns.fire();
+  if (live) {
+    if (firing) {
+      guns.fire();
+    }
+
+    guns.update(dt, belt, clock.time, drones);
+
+    enemyFire.addAll(drones.update(dt, ship));
+    enemyFire.update(dt, ship);
+
+    if (collisions) {
+      collisions.update(dt, clock.time);
+    }
+
+    const wave = game.tickWaves(dt);
+
+    if (wave > 0) {
+      const n = game.droneCountForWave(wave);
+      drones.spawnWave(n, ship.root.position, 42);
+      hud.toast('wave ' + wave + ' - ' + n + ' drones', 'bad');
+    }
+
+    if (!ship.alive) {
+      fx.burst(ship.root.position, 4, 0xffaa55);
+      chase.addShake(1.2);
+      game.die();
+    }
   }
 
-  guns.update(clock.realDelta, belt, clock.time, drones);
-  fx.update(clock.realDelta);
-
-  enemyFire.addAll(drones.update(clock.realDelta, ship));
-  enemyFire.update(clock.realDelta, ship);
-
-  if (collisions) {
-    collisions.update(clock.realDelta, clock.time);
-  }
+  fx.update(dt);
 
   ship.update();
   hud.update(ship, chase.mode);
 
-  chase.update(clock.realDelta);
+  chase.update(dt);
 
   renderer.render(scene, camera);
 
