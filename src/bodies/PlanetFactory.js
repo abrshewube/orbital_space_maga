@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Planet } from './Planet.js';
 import { makeAtmosphere } from '../shaders/atmosphere.js';
+import { makeSunMaterial } from '../shaders/sunSurface.js';
 
 // config object in, mesh out. main.js knows nothing about geometry.
 
@@ -58,13 +59,7 @@ export function makePlanetBody(cfg) {
 export function makeSun(cfg) {
   const geo = new THREE.SphereGeometry(cfg.radius, 64, 64);
 
-  // basic material on purpose. the sun is the light source so it should
-  // not be shaded by anything
-  const mat = new THREE.MeshBasicMaterial({
-    color: new THREE.Color(cfg.color)
-  });
-
-  const mesh = new THREE.Mesh(geo, mat);
+  const mesh = new THREE.Mesh(geo, makeSunMaterial(cfg));
   mesh.name = 'sun';
   mesh.userData.kind = 'star';
   mesh.userData.pickable = true;

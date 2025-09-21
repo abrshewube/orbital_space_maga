@@ -20,6 +20,9 @@ import { EnemyFire } from './game/EnemyFire.js';
 import { GameState, STATE } from './game/GameState.js';
 import { Screens } from './ui/Screens.js';
 import { Starfield } from './scene/Starfield.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 
 
 const canvas = document.getElementById('c');
@@ -123,6 +126,19 @@ hud.setObjective('fly around. shift to burn, wasd to steer');
 
 const belt = new AsteroidField(scene);
 const stars = new Starfield(scene);
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+
+// threshold has to be above 1 or the planets glow too. the sun shader
+// pushes past 1 on purpose so only it gets caught
+const bloom = new UnrealBloomPass(
+  new THREE.Vector2(window.innerWidth, window.innerHeight),
+  0.85,
+  0.6,
+  1.05
+);
+composer.addPass(bloom);
 
 const guns = new Weapons(scene, ship);
 const fx = new Explosions(scene);
@@ -255,6 +271,7 @@ function onResize() {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+  composer.setSize(window.innerWidth, window.innerHeight);
 }
 
 window.addEventListener('resize', onResize);
@@ -274,6 +291,7 @@ function animate() {
 
   if (sun) {
     sun.rotation.y = (clock.time / 27.0) * Math.PI * 2;
+    sun.material.uniforms.uTime.value = clock.time;
   }
 
   for (let i = 0; i < planets.length; i++) {
@@ -319,7 +337,7 @@ function animate() {
   chase.update(dt);
   stars.update(camera.position);
 
-  renderer.render(scene, camera);
+  composer.render();
 
   stats.end();
 }
