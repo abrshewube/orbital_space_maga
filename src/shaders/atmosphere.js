@@ -8,7 +8,8 @@ export const ATMO_VERT = `
   varying vec3 vViewDir;
 
   void main() {
-    vNormal = normalize(normalMatrix * normal);
+    // back faces, so flip the normal or the whole thing is inside out
+    vNormal = normalize(normalMatrix * -normal);
 
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
     vViewDir = normalize(-mv.xyz);
@@ -26,7 +27,10 @@ export const ATMO_FRAG = `
   varying vec3 vViewDir;
 
   void main() {
-    float f = dot(vNormal, vViewDir);
+    // 1 - dot, not dot. facing the camera means no glow, edge on means
+    // all the glow. i had this the wrong way round and every planet had
+    // a bright spot in the middle like a torch pointing at it
+    float f = 1.0 - abs(dot(vNormal, vViewDir));
     f = clamp(f, 0.0, 1.0);
     f = pow(f, uPower);
 
