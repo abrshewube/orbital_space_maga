@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Planet } from './Planet.js';
+import { makeAtmosphere } from '../shaders/atmosphere.js';
 
 // config object in, mesh out. main.js knows nothing about geometry.
 
@@ -41,7 +42,17 @@ export function makePlanet(cfg) {
 // tilt and the spin stop fighting each other
 export function makePlanetBody(cfg) {
   const mesh = makePlanet(cfg);
-  return new Planet(cfg, mesh);
+  const planet = new Planet(cfg, mesh);
+
+  const atmo = makeAtmosphere(cfg);
+
+  if (atmo) {
+    // on the tilt group, not the mesh, so it doesnt spin with the surface
+    planet.tilt.add(atmo);
+    planet.atmosphere = atmo;
+  }
+
+  return planet;
 }
 
 export function makeSun(cfg) {
