@@ -19,6 +19,7 @@ import { DroneManager } from './game/Drones.js';
 import { EnemyFire } from './game/EnemyFire.js';
 import { GameState, STATE } from './game/GameState.js';
 import { Objectives } from './game/Objectives.js';
+import { SoundBoard } from './game/Audio.js';
 import { Screens } from './ui/Screens.js';
 import { Starfield } from './scene/Starfield.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -150,6 +151,7 @@ guns.onHit = function (idx, killed, at) {
     hud.addScore(25);
     game.addScore(25);
     game.rocksDestroyed++;
+    sfx.explosion(0.7);
   } else {
     fx.burst(at, 0.4, 0xaad8ff);
   }
@@ -157,11 +159,19 @@ guns.onHit = function (idx, killed, at) {
 
 const game = new GameState();
 const screens = new Screens(game);
+const sfx = new SoundBoard();
+
+keys.bind('m', 'mute', function () {
+  const m = sfx.toggleMute();
+  hud.toast(m ? 'muted' : 'sound on');
+});
 
 const drones = new DroneManager(scene, { max: 12 });
 const enemyFire = new EnemyFire(scene);
 
 function startRun() {
+  sfx.unlock();
+
   ship.respawn(new THREE.Vector3(0, 1.5, 16));
   chase.snap();
 
@@ -197,6 +207,7 @@ keys.bind('esc', 'pause', function () {
 enemyFire.onPlayerHit = function (dmg) {
   hud.flashDamage();
   chase.addShake(0.35);
+  sfx.impact();
 };
 
 guns.onDroneHit = function (drone, killed) {
@@ -206,6 +217,7 @@ guns.onDroneHit = function (drone, killed) {
     game.addScore(150);
     game.kills++;
     hud.toast('drone down +150', 'good');
+    sfx.explosion(1.4);
   }
 };
 
@@ -275,6 +287,7 @@ function build(data) {
     hud.toast(planet.name + ' scanned +' + points, 'good');
     panel.show(planet);
     fx.burst(planet.root.position, 2, 0x9fe6ff);
+    sfx.scanDone();
   };
 
   objectives.onAllDone = function () {
@@ -287,6 +300,7 @@ function build(data) {
     hud.flashDamage();
     hud.toast('hull -' + Math.round(dmg), 'bad');
     chase.addShake(0.5);
+    sfx.impact();
   };
 
   collisions.onSunHit = function () {
@@ -328,9 +342,11 @@ function animate() {
   belt.update(clock.time);
 
   if (live) {
-    if (firing) {
-      guns.fire();
+    if (firing && guns.fire()) {
+      sfx.laser();
     }
+
+    sfx.updateEngine(ship.thrust, ship.speed());
 
     guns.update(dt, belt, clock.time, drones);
 
@@ -347,6 +363,7 @@ function animate() {
       const n = game.droneCountForWave(wave);
       drones.spawnWave(n, ship.root.position, 42);
       hud.toast('wave ' + wave + ' - ' + n + ' drones', 'bad');
+      sfx.alarm();
     }
 
     if (objectives) {
@@ -358,6 +375,7 @@ function animate() {
       fx.burst(ship.root.position, 4, 0xffaa55);
       chase.addShake(1.2);
       hud.setScan(0, null);
+      sfx.explosion(2.5);
       game.die();
     }
   }
