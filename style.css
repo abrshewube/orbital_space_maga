@@ -251,6 +251,32 @@ html, body {
   color: #ffd27a;
 }
 
+#scan {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: 240px;
+  margin-left: -120px;
+  text-align: center;
+}
+
+.scan-label {
+  font-size: 12px;
+  margin-bottom: 5px;
+  color: #cfe9f5;
+}
+
+.scan-track {
+  height: 4px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.scan-fill {
+  height: 100%;
+  width: 0;
+  background: #9fe6ff;
+}
+
 #damage-flash {
   position: absolute;
   inset: 0;

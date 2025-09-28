@@ -18,6 +18,7 @@ import { Explosions } from './game/Explosions.js';
 import { DroneManager } from './game/Drones.js';
 import { EnemyFire } from './game/EnemyFire.js';
 import { GameState, STATE } from './game/GameState.js';
+import { Objectives } from './game/Objectives.js';
 import { Screens } from './ui/Screens.js';
 import { Starfield } from './scene/Starfield.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -172,6 +173,12 @@ function startRun() {
 
   hud.score = 0;
   hud.setVisible(true);
+  hud.setScan(0, null);
+  panel.hide();
+
+  if (objectives) {
+    objectives.reset();
+  }
 
   game.start();
 }
@@ -208,6 +215,7 @@ keys.bind('p', 'spawn a wave (testing)', function () {
 });
 
 let collisions = null;
+let objectives = null;
 
 // hold to fire
 let firing = false;
@@ -253,6 +261,25 @@ function build(data) {
 
     planets.push(planet);
   }
+
+  objectives = new Objectives(planets);
+
+  objectives.onProgress = function (p, planet) {
+    const tooFast = planet && ship.speed() > 7;
+    hud.setScan(p, planet, tooFast);
+  };
+
+  objectives.onScanned = function (planet, points) {
+    hud.addScore(points);
+    game.addScore(points);
+    hud.toast(planet.name + ' scanned +' + points, 'good');
+    panel.show(planet);
+    fx.burst(planet.root.position, 2, 0x9fe6ff);
+  };
+
+  objectives.onAllDone = function () {
+    game.win();
+  };
 
   collisions = new CollisionSystem(ship, belt, planets, sun);
 
@@ -322,9 +349,15 @@ function animate() {
       hud.toast('wave ' + wave + ' - ' + n + ' drones', 'bad');
     }
 
+    if (objectives) {
+      objectives.update(dt, ship);
+      hud.setObjective(objectives.statusText(ship.root.position));
+    }
+
     if (!ship.alive) {
       fx.burst(ship.root.position, 4, 0xffaa55);
       chase.addShake(1.2);
+      hud.setScan(0, null);
       game.die();
     }
   }

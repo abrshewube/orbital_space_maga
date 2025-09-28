@@ -64,6 +64,18 @@ export class HUD {
     this.toastEl.id = 'toasts';
     this.root.appendChild(this.toastEl);
 
+    // scan progress, only visible while scanning
+    this.scanEl = document.createElement('div');
+    this.scanEl.id = 'scan';
+    this.scanEl.innerHTML =
+      '<div class="scan-label"></div>' +
+      '<div class="scan-track"><div class="scan-fill"></div></div>';
+    this.scanEl.style.display = 'none';
+    this.root.appendChild(this.scanEl);
+
+    this.scanLabel = this.scanEl.querySelector('.scan-label');
+    this.scanFill = this.scanEl.querySelector('.scan-fill');
+
     // damage flash
     this.flashEl = document.createElement('div');
     this.flashEl.id = 'damage-flash';
@@ -168,6 +180,21 @@ export class HUD {
         t.el.style.opacity = String((t.life - age) / 600);
       }
     }
+  }
+
+  setScan(progress, planet, tooFast) {
+    if (!planet) {
+      this.scanEl.style.display = 'none';
+      return;
+    }
+
+    this.scanEl.style.display = 'block';
+
+    this.scanLabel.textContent = tooFast
+      ? 'slow down to scan ' + planet.name
+      : 'scanning ' + planet.name;
+
+    this.scanFill.style.width = (progress * 100).toFixed(0) + '%';
   }
 
   flashDamage() {
