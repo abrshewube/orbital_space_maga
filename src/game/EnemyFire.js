@@ -11,6 +11,7 @@ export class EnemyFire {
     this.scene = scene;
 
     this.onPlayerHit = null;
+    this.applyDamage = null;
 
     this.geometry = new THREE.SphereGeometry(0.075, 6, 6);
     this.material = new THREE.MeshBasicMaterial({ color: 0xff5544 });
@@ -19,6 +20,7 @@ export class EnemyFire {
     this.active = [];
 
     this._step = new THREE.Vector3();
+    this._dir = new THREE.Vector3();
 
     for (let i = 0; i < POOL_SIZE; i++) {
       const mesh = new THREE.Mesh(this.geometry, this.material);
@@ -80,7 +82,12 @@ export class EnemyFire {
       const r = ship.radius + 0.1;
 
       if (s.mesh.position.distanceToSquared(ship.root.position) < r * r) {
-        ship.damage(s.damage);
+        if (this.applyDamage) {
+          this._dir.copy(s.mesh.position).sub(ship.root.position).normalize();
+          this.applyDamage(s.damage, this._dir, 'enemy fire');
+        } else {
+          ship.damage(s.damage, 'enemy fire');
+        }
 
         if (this.onPlayerHit) {
           this.onPlayerHit(s.damage, s.mesh.position);

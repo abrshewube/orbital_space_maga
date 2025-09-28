@@ -32,15 +32,19 @@ export class Screens {
     this.menu = this._screen('menu-screen');
     this.menu.innerHTML =
       '<h1>ORBITAL</h1>' +
-      '<p class="sub">fly the solar system. shoot the rocks. dont die.</p>' +
+      '<p class="sub">scan all 8 planets. dont get shot.</p>' +
       '<div class="keys">' +
       '<div><b>W A S D</b> steer</div>' +
       '<div><b>Q E</b> roll</div>' +
       '<div><b>shift</b> burn</div>' +
       '<div><b>Z</b> reverse</div>' +
+      '<div><b>R F</b> up / down</div>' +
       '<div><b>click</b> shoot</div>' +
       '<div><b>C</b> camera</div>' +
       '<div><b>X</b> dampeners</div>' +
+      '<div><b>O</b> orbit rings</div>' +
+      '<div><b>T Y</b> labels / radar</div>' +
+      '<div><b>M</b> mute</div>' +
       '<div><b>esc</b> pause</div>' +
       '</div>' +
       '<button class="big-btn" id="btn-start">start</button>';

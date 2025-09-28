@@ -2,6 +2,9 @@ import * as THREE from 'three';
 import { Planet } from './Planet.js';
 import { makeAtmosphere } from '../shaders/atmosphere.js';
 import { makeSunMaterial } from '../shaders/sunSurface.js';
+import { planetTexture } from '../util/textures.js';
+import { makeRings } from './RingSystem.js';
+import { attachMoons } from './MoonSystem.js';
 
 // config object in, mesh out. main.js knows nothing about geometry.
 
@@ -19,8 +22,13 @@ export function makePlanet(cfg) {
   const segs = segmentsFor(cfg.radius);
 
   const geo = new THREE.SphereGeometry(cfg.radius, segs, segs);
+
+  const tex = planetTexture(cfg);
+
   const mat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(cfg.color),
+    // white when theres a map or the colour tints it twice
+    color: tex ? 0xffffff : new THREE.Color(cfg.color),
+    map: tex,
     roughness: 0.85,
     metalness: 0.0
   });
@@ -52,6 +60,17 @@ export function makePlanetBody(cfg) {
     planet.tilt.add(atmo);
     planet.atmosphere = atmo;
   }
+
+  const rings = makeRings(cfg);
+
+  if (rings) {
+    // rings follow the tilt, thats the whole reason saturn looks the way
+    // it does from here
+    planet.tilt.add(rings);
+    planet.rings = rings;
+  }
+
+  attachMoons(planet);
 
   return planet;
 }

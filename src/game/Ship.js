@@ -14,11 +14,16 @@ export class Ship {
     this.velocity = new THREE.Vector3();
     this.thrust = 0;
 
+    // hull upgrades raise the cap, so it is not a constant any more
+    this.hullMax = MAX_HULL;
     this.hull = MAX_HULL;
     this.fuel = MAX_FUEL;
     this.alive = true;
 
     this.radius = 0.5;
+
+    // set by whatever killed you, for the death screen
+    this.lastDamageSource = '';
 
     this._build();
   }
@@ -74,9 +79,13 @@ export class Ship {
     return v;
   }
 
-  damage(amount) {
+  damage(amount, source) {
     if (!this.alive) {
       return;
+    }
+
+    if (source) {
+      this.lastDamageSource = source;
     }
 
     this.hull -= amount;
@@ -88,7 +97,7 @@ export class Ship {
   }
 
   repair(amount) {
-    this.hull = Math.min(MAX_HULL, this.hull + amount);
+    this.hull = Math.min(this.hullMax, this.hull + amount);
   }
 
   refuel(amount) {
@@ -101,7 +110,7 @@ export class Ship {
   }
 
   hullPercent() {
-    return this.hull / MAX_HULL;
+    return this.hullMax > 0 ? this.hull / this.hullMax : 0;
   }
 
   fuelPercent() {
@@ -113,7 +122,7 @@ export class Ship {
   }
 
   respawn(position) {
-    this.hull = MAX_HULL;
+    this.hull = this.hullMax;
     this.fuel = MAX_FUEL;
     this.alive = true;
     this.velocity.set(0, 0, 0);

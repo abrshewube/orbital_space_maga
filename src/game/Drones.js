@@ -1,25 +1,18 @@
 import * as THREE from 'three';
+import { enemyType } from './Enemies.js';
 
-// enemies. simple state machine each: idle -> chase -> attack -> flee.
-// they steer towards you with a turn rate so they can be outflown.
+// the enemy ship itself. it holds hp, its weapon cooldown and its mesh.
+// where it wants to fly is decided by EnemyBehaviour, because that
+// differs per type and this class should not care.
 
-const STATES = {
+export const STATES = {
   IDLE: 'idle',
   CHASE: 'chase',
   ATTACK: 'attack',
+  STRAFE: 'strafe',
   FLEE: 'flee',
   DEAD: 'dead'
 };
-
-const DETECT_RANGE = 34;
-const ATTACK_RANGE = 16;
-const FLEE_HULL = 0.25;
-const TURN_RATE = 1.1;
-const MAX_SPEED = 17;
-const ACCEL = 9;
-const FIRE_COOLDOWN = 1.15;
-const SHOT_SPEED = 34;
-const SHOT_DAMAGE = 7;
 
 export class Drone {
 
@@ -34,18 +27,46 @@ export class Drone {
 
     this.velocity = new THREE.Vector3();
     this.state = STATES.IDLE;
-    this.hull = 24;
-    this.maxHull = 24;
-    this.radius = 0.42;
-    this.cooldown = Math.random() * FIRE_COOLDOWN;
+
+    this.type = enemyType('drone');
+
+    this.hull = this.type.hull;
+    this.maxHull = this.type.hull;
+    this.radius = this.type.radius;
+
+    this.cooldown = 0;
     this.alive = false;
 
-    this._desired = new THREE.Vector3();
+    // some are noticeably worse shots, so a wave is not one enemy
+    // copied six times
+    this.skill = 0.55 + Math.random() * 0.45;
+
+    // which way it circles, picked once so it doesnt dither
+    this.orbitDir = Math.random() < 0.5 ? -1 : 1;
+
+    this.separation = new THREE.Vector3();
+
     this._toTarget = new THREE.Vector3();
-    this._fwd = new THREE.Vector3();
-    this._q = new THREE.Quaternion();
-    this._m = new THREE.Matrix4();
-    this._up = new THREE.Vector3(0, 1, 0);
+  }
+
+  applyType(def) {
+    this.type = def;
+
+    this.hull = def.hull;
+    this.maxHull = def.hull;
+    this.radius = def.radius;
+
+    this.mesh.scale.setScalar(def.scale || 1);
+
+    this.cooldown = Math.random() * def.fireCooldown;
+
+    this.eye.color.setHex(def.emissive ? 0xff6655 : 0xff5544);
+
+    return this;
+  }
+
+  setMaterial(mat) {
+    this.mesh.material = mat;
   }
 
   spawn(position) {
@@ -55,7 +76,7 @@ export class Drone {
     this.hull = this.maxHull;
     this.state = STATES.IDLE;
     this.alive = true;
-    this.cooldown = Math.random() * FIRE_COOLDOWN;
+    this.separation.set(0, 0, 0);
   }
 
   kill() {
@@ -72,108 +93,40 @@ export class Drone {
       return true;
     }
 
-    // getting shot makes them turn and fight
-    if (this.state === STATES.IDLE) {
-      this.state = STATES.CHASE;
-    }
-
     return false;
   }
 
   hullPercent() {
-    return this.hull / this.maxHull;
+    return this.maxHull > 0 ? this.hull / this.maxHull : 0;
   }
 
-  update(dt, target) {
+  scoreValue() {
+    return this.type.score || 150;
+  }
+
+  creditValue() {
+    return this.type.credits || 15;
+  }
+
+  // counts down the gun and returns a shot if it fires this frame
+  tickWeapon(dt, target, allowed) {
     if (!this.alive) {
       return null;
     }
 
-    this._toTarget.copy(target.root.position).sub(this.root.position);
-    const dist = this._toTarget.length();
+    this.cooldown -= dt;
 
-    this._think(dist);
+    this.state = allowed ? STATES.ATTACK : STATES.CHASE;
+    this.eye.intensity = allowed ? 1.4 : 0.6;
 
-    let shot = null;
-
-    if (this.state === STATES.FLEE) {
-      this._desired.copy(this._toTarget).negate().normalize();
-    } else if (this.state === STATES.IDLE) {
-      // drift, slowly bleed speed off
-      this._desired.set(0, 0, 0);
-      this.velocity.multiplyScalar(1 - 0.6 * dt);
-    } else {
-      this._desired.copy(this._toTarget).normalize();
-
-      // dont fly straight into the player, hold at attack range
-      if (dist < ATTACK_RANGE * 0.55) {
-        this._desired.negate();
-      }
+    if (!allowed || this.cooldown > 0) {
+      return null;
     }
 
-    if (this._desired.lengthSq() > 0) {
-      this.velocity.addScaledVector(this._desired, ACCEL * dt);
+    // worse pilots also fire slower
+    this.cooldown = this.type.fireCooldown * (2 - this.skill);
 
-      if (this.velocity.length() > MAX_SPEED) {
-        this.velocity.setLength(MAX_SPEED);
-      }
-    }
-
-    this.root.position.addScaledVector(this.velocity, dt);
-
-    this._face(dt, target);
-
-    if (this.state === STATES.ATTACK) {
-      this.cooldown -= dt;
-
-      if (this.cooldown <= 0 && dist < ATTACK_RANGE) {
-        this.cooldown = FIRE_COOLDOWN;
-        shot = this._makeShot(target);
-      }
-    }
-
-    this.eye.intensity = this.state === STATES.ATTACK ? 1.4 : 0.6;
-
-    return shot;
-  }
-
-  _think(dist) {
-    if (this.hullPercent() < FLEE_HULL) {
-      this.state = STATES.FLEE;
-      return;
-    }
-
-    if (dist < ATTACK_RANGE) {
-      this.state = STATES.ATTACK;
-    } else if (dist < DETECT_RANGE) {
-      this.state = STATES.CHASE;
-    } else if (this.state !== STATES.IDLE) {
-      // lost you
-      this.state = STATES.IDLE;
-    }
-  }
-
-  // turn towards where were heading, limited by turn rate
-  _face(dt, target) {
-    if (this.state === STATES.IDLE) {
-      return;
-    }
-
-    this._fwd.copy(target.root.position).sub(this.root.position).normalize();
-
-    if (this.state === STATES.FLEE) {
-      this._fwd.negate();
-    }
-
-    this._m.lookAt(
-      new THREE.Vector3(0, 0, 0),
-      this._fwd,
-      this._up
-    );
-
-    this._q.setFromRotationMatrix(this._m);
-
-    this.root.quaternion.slerp(this._q, Math.min(1, TURN_RATE * dt));
+    return this._makeShot(target);
   }
 
   _makeShot(target) {
@@ -182,13 +135,21 @@ export class Drone {
       .sub(this.root.position)
       .normalize();
 
-    // lead the shot a bit, otherwise they never hit a moving player
-    dir.addScaledVector(target.velocity, 0.018).normalize();
+    // lead the shot, better pilots lead more accurately
+    dir.addScaledVector(target.velocity, 0.018 * this.skill).normalize();
+
+    // and spray a bit, a dead accurate enemy is miserable to fly against
+    const spread = (1 - this.skill) * 0.09;
+
+    dir.x += (Math.random() - 0.5) * spread;
+    dir.y += (Math.random() - 0.5) * spread;
+    dir.z += (Math.random() - 0.5) * spread;
+    dir.normalize();
 
     return {
       position: this.root.position.clone(),
-      velocity: dir.multiplyScalar(SHOT_SPEED),
-      damage: SHOT_DAMAGE,
+      velocity: dir.multiplyScalar(this.type.shotSpeed),
+      damage: this.type.shotDamage,
       life: 2.5
     };
   }
@@ -200,21 +161,18 @@ export class DroneManager {
     const o = opts || {};
 
     this.scene = scene;
-    this.max = o.max || 12;
+    this.max = o.max || 18;
 
     this.drones = [];
-    this.onDroneKilled = null;
 
     this.geometry = new THREE.OctahedronGeometry(0.4, 0);
-    this.material = new THREE.MeshStandardMaterial({
-      color: 0x5a4a55,
-      roughness: 0.5,
-      metalness: 0.7,
-      emissive: 0x220a0a
-    });
+
+    // one material per type so they are visually distinct. sharing a
+    // single material meant every enemy looked identical
+    this.materials = {};
 
     for (let i = 0; i < this.max; i++) {
-      const d = new Drone(this.geometry, this.material);
+      const d = new Drone(this.geometry, this._materialFor('drone'));
       d.root.visible = false;
       this.scene.add(d.root);
       this.drones.push(d);
@@ -223,18 +181,56 @@ export class DroneManager {
     this._spawnPos = new THREE.Vector3();
   }
 
-  // ring of drones somewhere near the player but not on top of them
+  _materialFor(typeId) {
+    if (this.materials[typeId]) {
+      return this.materials[typeId];
+    }
+
+    const def = enemyType(typeId);
+
+    const mat = new THREE.MeshStandardMaterial({
+      color: def.color,
+      roughness: 0.5,
+      metalness: 0.7,
+      emissive: def.emissive
+    });
+
+    this.materials[typeId] = mat;
+
+    return mat;
+  }
+
+  findFree() {
+    for (let i = 0; i < this.drones.length; i++) {
+      if (!this.drones[i].alive) {
+        return this.drones[i];
+      }
+    }
+    return null;
+  }
+
+  // used by the director and the debug console
+  spawnTyped(def, position) {
+    const d = this.findFree();
+
+    if (!d) {
+      return null;
+    }
+
+    d.spawn(position);
+    d.applyType(def);
+    d.setMaterial(this._materialFor(def.id));
+
+    return d;
+  }
+
+  // ring of plain drones around a point, kept for the debug console
   spawnWave(count, aroundPosition, distance) {
     let spawned = 0;
     const dist = distance || 40;
+    const def = enemyType('drone');
 
-    for (let i = 0; i < this.drones.length && spawned < count; i++) {
-      const d = this.drones[i];
-
-      if (d.alive) {
-        continue;
-      }
-
+    for (let i = 0; i < count; i++) {
       const a = Math.random() * Math.PI * 2;
       const h = (Math.random() - 0.5) * 8;
 
@@ -244,34 +240,14 @@ export class DroneManager {
         aroundPosition.z + Math.sin(a) * dist
       );
 
-      d.spawn(this._spawnPos);
-      spawned++;
+      if (this.spawnTyped(def, this._spawnPos)) {
+        spawned++;
+      }
     }
 
     return spawned;
   }
 
-  update(dt, ship) {
-    const shots = [];
-
-    for (let i = 0; i < this.drones.length; i++) {
-      const d = this.drones[i];
-
-      if (!d.alive) {
-        continue;
-      }
-
-      const shot = d.update(dt, ship);
-
-      if (shot) {
-        shots.push(shot);
-      }
-    }
-
-    return shots;
-  }
-
-  // closest live drone within range, for the lock on marker
   nearest(point, range) {
     let best = null;
     let bestDist = range === undefined ? Infinity : range;
@@ -294,10 +270,63 @@ export class DroneManager {
     return best;
   }
 
+  // the one closest to where youre pointing, for the missile lock
+  nearestInCone(origin, direction, maxAngle, range) {
+    let best = null;
+    let bestScore = -1;
+
+    const tmp = new THREE.Vector3();
+
+    for (let i = 0; i < this.drones.length; i++) {
+      const d = this.drones[i];
+
+      if (!d.alive) {
+        continue;
+      }
+
+      tmp.copy(d.root.position).sub(origin);
+
+      const dist = tmp.length();
+
+      if (dist > range) {
+        continue;
+      }
+
+      tmp.divideScalar(dist);
+
+      const dot = tmp.dot(direction);
+
+      if (dot < Math.cos(maxAngle)) {
+        continue;
+      }
+
+      // prefer things both near the crosshair and close
+      const score = dot - dist / range * 0.3;
+
+      if (score > bestScore) {
+        bestScore = score;
+        best = d;
+      }
+    }
+
+    return best;
+  }
+
   aliveCount() {
     let n = 0;
     for (let i = 0; i < this.drones.length; i++) {
       if (this.drones[i].alive) {
+        n++;
+      }
+    }
+    return n;
+  }
+
+  countOfType(typeId) {
+    let n = 0;
+    for (let i = 0; i < this.drones.length; i++) {
+      const d = this.drones[i];
+      if (d.alive && d.type.id === typeId) {
         n++;
       }
     }
@@ -313,7 +342,12 @@ export class DroneManager {
   dispose() {
     this.killAll();
     this.geometry.dispose();
-    this.material.dispose();
+
+    const keys = Object.keys(this.materials);
+
+    for (let i = 0; i < keys.length; i++) {
+      this.materials[keys[i]].dispose();
+    }
 
     for (let i = 0; i < this.drones.length; i++) {
       this.scene.remove(this.drones[i].root);

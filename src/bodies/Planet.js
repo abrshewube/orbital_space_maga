@@ -38,6 +38,9 @@ export class Planet {
     // the atmosphere shell, if it gets one
     this.atmosphere = null;
 
+    // saturn and uranus
+    this.rings = null;
+
     // for the info panel / labels
     this.selected = false;
     this.hovered = false;

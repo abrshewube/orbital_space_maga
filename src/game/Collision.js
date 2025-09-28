@@ -14,6 +14,10 @@ export class CollisionSystem {
     this.planets = planets;
     this.sun = sun;
 
+    // damage goes through here so shields get a say
+    this.applyDamage = null;
+    this.enabled = true;
+
     this.onAsteroidHit = null;
     this.onPlanetHit = null;
     this.onSunHit = null;
@@ -28,7 +32,7 @@ export class CollisionSystem {
   }
 
   update(dt, time) {
-    if (!this.ship.alive) {
+    if (!this.ship.alive || !this.enabled) {
       return;
     }
 
@@ -63,7 +67,7 @@ export class CollisionSystem {
         if (this._cooldown <= 0) {
           const dmg = this._impactDamage();
           if (dmg > 0) {
-            this.ship.damage(dmg);
+            this._hurt(dmg, 'asteroid');
             this._cooldown = 0.35;
 
             if (this.onAsteroidHit) {
@@ -92,7 +96,7 @@ export class CollisionSystem {
         if (this._cooldown <= 0) {
           const dmg = this._impactDamage() * 1.5;
           if (dmg > 0) {
-            this.ship.damage(dmg);
+            this._hurt(dmg, 'planet');
             this._cooldown = 0.5;
           }
 
@@ -116,7 +120,7 @@ export class CollisionSystem {
 
     // the sun is not survivable, no bounce
     if (dist < limit) {
-      this.ship.damage(1000);
+      this._hurt(1000, 'sun');
 
       if (this.onSunHit) {
         this.onSunHit();
@@ -143,6 +147,15 @@ export class CollisionSystem {
 
     if (into < 0) {
       this.ship.velocity.addScaledVector(this._normal, -into * (1 + BOUNCE));
+    }
+  }
+
+  // shields first if a handler is wired, otherwise straight to hull
+  _hurt(amount, source) {
+    if (this.applyDamage) {
+      this.applyDamage(amount, this._normal, source);
+    } else {
+      this.ship.damage(amount, source);
     }
   }
 

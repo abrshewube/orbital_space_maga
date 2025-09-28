@@ -8,6 +8,7 @@ const SCAN_RANGE = 4.0;
 const SCAN_SECONDS = 2.6;
 const SCAN_MAX_SPEED = 7.0;
 const SCORE_PER_SCAN = 400;
+const CREDITS_PER_SCAN = 120;
 
 export class Objectives {
 
@@ -17,6 +18,11 @@ export class Objectives {
     this.scanned = {};
     this.progress = 0;
     this.target = null;
+
+    // the survey scanner upgrade moves these
+    this.scanSeconds = SCAN_SECONDS;
+    this.scanRange = SCAN_RANGE;
+    this.creditsPerScan = CREDITS_PER_SCAN;
 
     this.onScanned = null;
     this.onProgress = null;
@@ -30,6 +36,16 @@ export class Objectives {
     this.scanned = {};
     this.progress = 0;
     this.target = null;
+  }
+
+  setTuning(seconds, range) {
+    if (seconds) {
+      this.scanSeconds = seconds;
+    }
+
+    if (range) {
+      this.scanRange = range;
+    }
   }
 
   isScanned(id) {
@@ -116,7 +132,7 @@ export class Objectives {
     }
 
     this.target = near;
-    this.progress += dt / SCAN_SECONDS;
+    this.progress += dt / this.scanSeconds;
 
     if (this.onProgress) {
       this.onProgress(Math.min(1, this.progress), near);
@@ -127,7 +143,7 @@ export class Objectives {
       this.scanned[near.id] = true;
 
       if (this.onScanned) {
-        this.onScanned(near, SCORE_PER_SCAN);
+        this.onScanned(near, SCORE_PER_SCAN, this.creditsPerScan);
       }
 
       if (this.allDone() && this.onAllDone) {
@@ -152,7 +168,7 @@ export class Objectives {
 
       const d = this._planetPos.distanceTo(this._shipPos) - p.radius;
 
-      if (d < SCAN_RANGE) {
+      if (d < this.scanRange) {
         return p;
       }
     }
